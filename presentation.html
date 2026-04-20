@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Banking Infrastructure | Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-teal: #80cbc4;
+            --accent: #004d40;
+            --text: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.15);
+            --slide-transition: 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-teal);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Themed Background decoration */
+        .decor {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .bulb-hanging {
+            position: absolute;
+            top: -20px;
+            width: 80px;
+            height: auto;
+            transform-origin: top center;
+            animation: swing 4s ease-in-out infinite;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Slider Container */
+        #slider {
+            display: flex;
+            transition: transform var(--slide-transition);
+            height: 100%;
+            width: 800%; /* 8 slides */
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            margin-bottom: 2rem;
+            color: var(--accent);
+            letter-spacing: -1px;
+        }
+
+        .content-box {
+            max-width: 900px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 3rem;
+            border-radius: 40px;
+            border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .point {
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-align: left;
+        }
+
+        .point span {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            font-weight: 800;
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .btn-nav {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 10px 20px rgba(0,77,64,0.2);
+        }
+
+        .btn-nav:hover { transform: scale(1.05); opacity: 0.9; }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0; left: 0; height: 6px;
+            background: var(--accent);
+            transition: width 0.4s ease;
+            z-index: 100;
+        }
+
+        .github-link {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: white;
+            color: var(--accent);
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 800;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .code-snippet {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: #e0f2f1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="decor">
+        <!-- SVG Bulbs to match theme image -->
+        <svg class="bulb-hanging" style="left: 10%; animation-delay: 0.2s;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M9 18h6m-3-15v3m0 12v3m-6.36-10.36l2.12 2.12m8.48 0l2.12-2.12M12 7a5 5 0 015 5c0 1.5-.5 2.5-1.5 3.5s-1.5 1.5-1.5 2.5h-4c0-1-.5-1.5-1.5-2.5S7 13.5 7 12a5 5 0 015-5z"></path></svg>
+        <svg class="bulb-hanging" style="left: 30%; animation-delay: 0.5s;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M9 18h6m-3-15v3m0 12v3m-6.36-10.36l2.12 2.12m8.48 0l2.12-2.12M12 7a5 5 0 015 5c0 1.5-.5 2.5-1.5 3.5s-1.5 1.5-1.5 2.5h-4c0-1-.5-1.5-1.5-2.5S7 13.5 7 12a5 5 0 015-5z"></path></svg>
+        <svg class="bulb-hanging" style="left: 50%; animation-delay: 0.1s;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M9 18h6m-3-15v3m0 12v3m-6.36-10.36l2.12 2.12m8.48 0l2.12-2.12M12 7a5 5 0 015 5c0 1.5-.5 2.5-1.5 3.5s-1.5 1.5-1.5 2.5h-4c0-1-.5-1.5-1.5-2.5S7 13.5 7 12a5 5 0 015-5z"></path></svg>
+        <svg class="bulb-hanging" style="left: 70%; animation-delay: 0.8s;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M9 18h6m-3-15v3m0 12v3m-6.36-10.36l2.12 2.12m8.48 0l2.12-2.12M12 7a5 5 0 015 5c0 1.5-.5 2.5-1.5 3.5s-1.5 1.5-1.5 2.5h-4c0-1-.5-1.5-1.5-2.5S7 13.5 7 12a5 5 0 015-5z"></path></svg>
+        <svg class="bulb-hanging" style="left: 90%; animation-delay: 0.4s;" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M9 18h6m-3-15v3m0 12v3m-6.36-10.36l2.12 2.12m8.48 0l2.12-2.12M12 7a5 5 0 015 5c0 1.5-.5 2.5-1.5 3.5s-1.5 1.5-1.5 2.5h-4c0-1-.5-1.5-1.5-2.5S7 13.5 7 12a5 5 0 015-5z"></path></svg>
+    </div>
+
+    <div id="slider">
+        <!-- Slide 1: Welcome -->
+        <section class="slide">
+            <h1>SecureBank Pro</h1>
+            <p style="font-size: 1.8rem; margin-bottom: 2rem; opacity: 0.9;">Cryptographic RSA Infrastructure for Banking</p>
+            <div class="content-box">
+                <p style="font-size: 1.2rem;">A deep dive into Asymmetric Encryption and Digital Signatures.</p>
+                <a href="https://paradoxai77.github.io/Banking-System-RSA/" class="github-link">🔗 Live Project Dashboard</a>
+            </div>
+        </section>
+
+        <!-- Slide 2: The Security Problem -->
+        <section class="slide">
+            <h2>The Security Gap</h2>
+            <div class="content-box">
+                <div class="point"><span>1</span> Traditional systems rely on secret keys that can be intercepted.</div>
+                <div class="point"><span>2</span> Data tampering goes undetected without integrity seals.</div>
+                <div class="point"><span>3</span> Identity verification is often a weak point in transactions.</div>
+            </div>
+        </section>
+
+        <!-- Slide 3: How it Works (Core Math) -->
+        <section class="slide">
+            <h2>The RSA Foundation</h2>
+            <div class="content-box">
+                <div class="point"><span>✓</span> <b>Step 1:</b> Select two large prime numbers (p, q).</div>
+                <div class="point"><span>✓</span> <b>Step 2:</b> Calculate Modulus (n = p * q) and Totient (phi).</div>
+                <div class="point"><span>✓</span> <b>Step 3:</b> Generate Public (e) and Private (d) Keys.</div>
+                <div class="code-snippet">n = 10403, e = 17, d = 601</div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Signing Lifecycle -->
+        <section class="slide">
+            <h2>The Signing Lifecycle</h2>
+            <div class="content-box">
+                <div class="point"><span>A</span> **Sign:** User locks the transaction with their Private Key.</div>
+                <div class="point"><span>B</span> **Transfer:** The data travels through untrusted channels.</div>
+                <div class="point"><span>C</span> **Verify:** The Bank uses the Public Key to check the seal.</div>
+                <p style="margin-top: 1rem; color: var(--accent); font-weight: 800;">"Any change to the data breaks the mathematical seal."</p>
+            </div>
+        </section>
+
+        <!-- Slide 5: Advantages -->
+        <section class="slide">
+            <h2>Advantages (Pros)</h2>
+            <div class="content-box">
+                <div class="point"><span>+</span> <b>High Security:</b> Infeasible to crack without factoring the modulus.</div>
+                <div class="point"><span>+</span> <b>No Key Exchange:</b> Private keys never leave the owner's device.</div>
+                <div class="point"><span>+</span> <b>Integrity:</b> Perfect for verifying data hasn't been tampered with.</div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Disadvantages -->
+        <section class="slide">
+            <h2>Disadvantages (Cons)</h2>
+            <div class="content-box">
+                <div class="point"><span>-</span> <b>Speed:</b> Much slower than symmetric algorithms (like AES).</div>
+                <div class="point"><span>-</span> <b>Complexity:</b> Requires large prime management and CPU power.</div>
+                <div class="point"><span>-</span> <b>Quantum Risk:</b> Sizable quantum computers could break RSA.</div>
+            </div>
+        </section>
+
+        <!-- Slide 7: The System Architecture -->
+        <section class="slide">
+            <h2>System Architecture</h2>
+            <div class="content-box">
+                <div class="point"><span>WEB</span> **SecureBank Dashboard:** Interactive JS frontend.</div>
+                <div class="point"><span>CLI</span> **Python Engine:** Robust RSA backend scripts.</div>
+                <div class="point"><span>UI</span> **Particles & Glass:** Modern high-fidelity aesthetics.</div>
+            </div>
+        </section>
+
+        <!-- Slide 8: Conclusion -->
+        <section class="slide">
+            <h2>The Path Forward</h2>
+            <div class="content-box">
+                <p style="font-size: 1.5rem; margin-bottom: 2rem;">SecureBank Pro represents the intersection of robust math and premium design.</p>
+                <div style="font-weight: 600;">Visit the project at:</div>
+                <a href="https://paradoxai77.github.io/Banking-System-RSA/" style="color: white; text-decoration: underline;">paradoxai77.github.io/Banking-System-RSA/</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="progress-bar" id="progress"></div>
+
+    <div class="controls">
+        <button class="btn-nav" id="prev">← PREV</button>
+        <button class="btn-nav" id="next">NEXT →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 8;
+        const slider = document.getElementById('slider');
+        const progress = document.getElementById('progress');
+
+        function updateSlide() {
+            slider.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            progress.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+        }
+
+        document.getElementById('next').addEventListener('click', () => {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        });
+
+        document.getElementById('prev').addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        });
+
+        // Key navigation
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateSlide();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateSlide();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
