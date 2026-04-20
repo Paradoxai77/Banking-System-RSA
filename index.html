@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank Pro | Advanced RSA Transaction Shield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #02020a;
+            --bg-main: #050512;
+            --surface: rgba(15, 15, 35, 0.4);
+            --surface-glass: rgba(20, 20, 50, 0.5);
+            --surface-bright: rgba(30, 30, 70, 0.6);
+            --border: rgba(124, 58, 237, 0.15);
+            --border-bright: rgba(124, 58, 237, 0.3);
+            --primary: #8b5cf6;
+            --primary-glow: #c4b5fd;
+            --accent: #22d3ee;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --sidebar-width: 280px;
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            --neon-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.1), transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(34, 211, 238, 0.08), transparent 40%);
+            background-attachment: fixed;
+            letter-spacing: -0.01em;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(124, 58, 237, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124, 58, 237, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(5, 5, 16, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 3.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            letter-spacing: -1px;
+        }
+
+        .logo svg {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: 8px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 8px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .nav-link {
+            padding: 1rem;
+            border-radius: 12px;
+            color: var(--text-dim);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(124, 58, 237, 0.1);
+            color: #ffffff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-link.active {
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 3rem;
+            max-width: 1400px;
+            margin-right: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4rem;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .welcome-text p {
+            color: var(--text-dim);
+        }
+
+        /* Dashboard Overview Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background: var(--surface-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-card h3 {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .integrity-score {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            margin-top: 1.5rem;
+        }
+
+        .integrity-progress {
+            height: 100%;
+            background: var(--primary);
+            width: 75%;
+            border-radius: 4px;
+            box-shadow: 0 0 10px var(--primary);
+            transition: width 1s ease;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Transfer UI */
+        .transfer-container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2rem;
+        }
+
+        .app-card {
+            background: var(--surface-glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            border-radius: 30px;
+        }
+
+        .label-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .label-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .input-pro {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-pro:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-pro {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2);
+        }
+
+        .btn-pro:hover {
+            box-shadow: 0 15px 30px rgba(124, 58, 237, 0.4);
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-pro:active {
+            transform: translateY(0);
+        }
+
+        /* Security Console */
+        .console-log {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            background: #000;
+            padding: 1.5rem;
+            border-radius: 16px;
+            height: 350px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        .log-entry {
+            margin-bottom: 0.8rem;
+            display: flex;
+            gap: 10px;
+        }
+
+        .log-time { color: #555; }
+        .log-tag { color: var(--primary); font-weight: 700; }
+
+        /* Tooltips/Help Sidebar */
+        .help-panel {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            padding: 1.8rem;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .help-title {
+            color: var(--primary);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        /* Status Overlays */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .loader {
+            width: 60px; height: 60px;
+            border: 5px solid var(--border);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .clickable-profile {
+            cursor: pointer;
+            padding: 0.5rem 0.8rem;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .clickable-profile:hover {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: rgba(124, 58, 237, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Identity Modal */
+        #identity-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 16, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .passport-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface-glass);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .passport-header {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .passport-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .passport-info {
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .info-label { color: var(--text-dim); }
+        .info-value { color: white; font-weight: 600; }
+
+        .btn-close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        #login-portal, #register-portal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('assets/bg.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        #login-portal::before, #register-portal::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(5, 5, 18, 0.4) 0%, #050512 90%);
+            z-index: 1;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 4rem;
+            background: rgba(10, 10, 25, 0.4);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.05);
+            animation: slideUpFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-card .logo {
+            justify-content: center;
+            margin-bottom: 3rem;
+            transform: scale(1.3);
+        }
+
+        .login-card h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(to bottom, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-card p {
+            color: var(--text-dim);
+            margin-bottom: 3.5rem;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .login-card .input-pro {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            padding: 1.3rem 1.5rem;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+        }
+
+        .login-card .input-pro:focus {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.08);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .login-card .btn-pro {
+            margin-top: 1.5rem;
+            padding: 1.3rem;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-card {
+            background: var(--surface-glass);
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            border-radius: 32px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-bright);
+            background: var(--surface-bright);
+        }
+
+        .app-card {
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid var(--border);
+            padding: 2.5rem;
+            border-radius: 36px;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Nav icons */
+        .nav-link svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.3s;
+        }
+
+        .nav-link:hover svg {
+            transform: translateX(3px);
+        }
+
+        .badge-secure { 
+            background: rgba(16, 185, 129, 0.1); 
+            color: #34d399; 
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+        }
+        .badge-tampered { 
+            background: rgba(239, 68, 68, 0.1); 
+            color: #f87171; 
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <!-- Registration Portal (One-time) -->
+    <div id="register-portal" style="display: none;">
+        <div class="login-card">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>SecureBank</span>
+            </div>
+            <h2>Initialize Identity</h2>
+            <p>Create your custom cryptographic vault identifier.</p>
+            
+            <div style="margin-bottom: 2rem;">
+                <div class="input-group">
+                    <input type="text" id="reg-name" class="input-pro" placeholder="Enter Your Full Name">
+                </div>
+            </div>
+
+            <button class="btn-pro" onclick="handleRegister()">Create Identity</button>
+
+            <div class="login-footer">
+                Primary Identity Setup Phase
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Portal -->
+    <div id="login-portal" style="display: none;">
+        <div class="login-card">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>SecureBank</span>
+            </div>
+            <h2>Secure Gateway</h2>
+            <p>Authentication Required for Session Entry</p>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <div class="input-group">
+                    <input type="email" id="login-email" class="input-pro" value="admin@securebank.com" placeholder="Corporate Identifier">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="login-pass" class="input-pro" value="password123" placeholder="Authentication Key">
+                </div>
+            </div>
+
+            <button class="btn-pro" onclick="handleLogin()">Authorize Entry</button>
+
+            <div class="login-footer">
+                Encrypted with RSA-256 Architecture
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="global-overlay" style="display: none;">
+        <div class="loader"></div>
+        <h2 id="overlay-text" style="font-size: 1.8rem;">Secure Transaction in Progress...</h2>
+        <p style="color: var(--text-dim); margin-top: 1rem;" id="overlay-subtext">Executing RSA Digital Signature via Private Key...</p>
+    </div>
+
+    <!-- Main App Container (Hidden until Login) -->
+    <div id="main-app" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>SecureBank</span>
+        </div>
+
+        <div class="nav-link active" onclick="showView('overview', this)">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Dashboard
+        </div>
+        <div class="nav-link" id="nav-btn-keys" onclick="showView('security', this)">
+            <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3L15.5 7.5z"></path></svg>
+            Key Management
+        </div>
+        <div class="nav-link" onclick="showView('transfers', this)">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            Send Money
+        </div>
+        <div class="nav-link" onclick="showView('history', this)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Audit History
+        </div>
+
+        <div style="margin-top: auto;">
+            <div class="help-panel">
+                <div class="help-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    Security Intel
+                </div>
+                <p id="dynamic-tip" style="color: var(--text-dim);">Your Private Key (d) is currently being secured via hardware-level encryption (simulated).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="welcome-text">
+                <h1 id="view-header">Account Overview</h1>
+                <p id="dashboard-greeting">Welcome back, Vedant</p>
+            </div>
+            <div class="clickable-profile" onclick="toggleIdentityModal(true)">
+                <div style="text-align: right;">
+                    <div style="font-weight: 700;">Account ID</div>
+                    <div class="account-id-val" style="color: var(--text-dim); font-size: 0.8rem;">SEC-7744-8899</div>
+                </div>
+                <div style="width: 45px; height: 45px; background: linear-gradient(45deg, var(--primary), var(--accent)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">👤</div>
+            </div>
+        </div>
+
+        <!-- View: Overview -->
+        <div class="view active" id="view-overview">
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+                        <h3 style="margin-bottom: 0;">Vault Balance</h3>
+                        <div style="padding: 10px; background: rgba(34, 211, 238, 0.1); border-radius: 12px; color: var(--accent);">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="balance-display">$0.00</div>
+                    <div style="margin-top: 1.5rem; display: flex; gap: 0.8rem;">
+                        <button class="btn-pro" style="padding: 0.8rem; font-size: 0.85rem; border-radius: 16px;" onclick="showDepositInput()">+ Deposit</button>
+                        <button class="btn-pro" style="padding: 0.8rem; font-size: 0.85rem; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); color: var(--text-dim);" onclick="showView('transfers')">↑ Send</button>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Cryptographic Health</h3>
+                    <div class="stat-value" id="health-pct">0%</div>
+                    <div class="integrity-score">
+                        <div class="integrity-progress" id="health-bar" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Integrity Locks</h3>
+                    <div class="stat-value" id="active-locks">0</div>
+                    <div class="stat-trend">Securing transactions</div>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 2rem; font-size: 1.5rem; letter-spacing: -0.5px;">Security & Audit Logs</h2>
+            <div style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; align-items: start;">
+                <div class="app-card" style="padding: 1.5rem; min-height: 400px;">
+                    <table class="history-table" id="short-history" style="table-layout: fixed;">
+                        <thead>
+                            <tr>
+                                <th style="width: 40%;">Activity</th>
+                                <th style="width: 25%;">Time</th>
+                                <th style="width: 35%;">Integrity Seal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="3" style="text-align:center; padding: 5rem; color: var(--text-dim);">No transactions yet. Generate keys to begin.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="app-card" style="padding: 2rem; background: var(--bg-deep); min-height: 400px; display: flex; flex-direction: column;">
+                    <div class="help-title" style="font-size: 1rem; margin-bottom: 0.5rem; color: white;">🛡️ Deposit Security Monitor</div>
+                    <div id="deposit-monitor-status" style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1.5rem; font-weight: 500;">System Idle. Waiting for input...</div>
+                    <div class="console-log" id="dashboard-deposit-logs" style="flex: 1; font-size: 0.8rem; line-height: 1.6; padding: 1.2rem; background: rgba(0,0,0,0.5);">
+                        <span style="opacity: 0.4;">Connection established. RSA-256 bridge active.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Security/Key Management -->
+        <div class="view" id="view-security">
+            <div class="app-card">
+                <h2>RSA Key Infrastructure</h2>
+                <p style="color: var(--text-dim); margin-bottom: 2.5rem;">Initialize your Asymmetric Key Infrastructure. This generates the Primes (p, q), the Modulus (n), and the Private Key (d).</p>
+                
+                <div id="key-ui-state">
+                    <button class="btn-pro" onclick="runInitSequence()">Generate Secure RSA Identity</button>
+                    <div style="margin-top: 2rem; display: none;" id="post-key-details" class="console-log">
+                        <!-- Key details populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Transfers -->
+        <div class="view" id="view-transfers">
+            <div class="transfer-container">
+                <div class="app-card">
+                    <h2>Send Secure Payment</h2>
+                    <p style="color: var(--text-dim); margin-bottom: 2rem;">Every payment is signed with your private RSA key to prevent tempering.</p>
+                    
+                    <div class="label-group">
+                        <label>Recipient Name / ID</label>
+                        <input type="text" id="target-id" class="input-pro" placeholder="e.g. BOB_OFFICIAL">
+                    </div>
+
+                    <div class="label-group">
+                        <label>Amount (USD)</label>
+                        <input type="number" id="target-amt" class="input-pro" placeholder="0.00">
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="btn-pro" onclick="executePayment(false)">Secure Send</button>
+                        <button class="btn-pro" style="background: var(--danger); opacity: 0.8;" onclick="executePayment(true)">Simulate MITM Tamper</button>
+                    </div>
+                </div>
+
+                <div class="app-card" style="background: var(--bg-deep);">
+                    <div class="help-title">🛡️ Security Monitor</div>
+                    <div id="security-monitor-status" style="color: var(--text-dim); margin-bottom: 1rem;">Idle. Waiting for transaction...</div>
+                    <div class="console-log" id="transfer-logs">
+                        Waiting for action...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Audit History -->
+        <div class="view" id="view-history">
+            <div class="app-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>Audit & Compliance Log</h2>
+                    <button class="nav-link" style="border:1px solid var(--border); font-size: 0.8rem;" onclick="clearHistory()">Clear History</button>
+                </div>
+                <table class="history-table" id="full-history">
+                    <thead>
+                        <tr>
+                            <th>Recipient</th>
+                            <th>Amount</th>
+                            <th>Time</th>
+                            <th>Math Verification</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-body">
+                        <!-- History injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Identity Passport Modal -->
+    <div id="identity-modal">
+        <div class="passport-card">
+            <button class="btn-close-modal" onclick="toggleIdentityModal(false)">×</button>
+            <div class="passport-header">
+                <div class="passport-avatar">
+                   <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <h2 id="modal-user-name" style="font-size: 2rem; font-weight: 800; letter-spacing: -1px;">Personal Identity</h2>
+                <span class="badge badge-secure" id="modal-key-status">Verified Hardware</span>
+            </div>
+
+            <div class="passport-info" style="border: 1px solid var(--border); background: rgba(0,0,0,0.3);">
+                <div class="info-row">
+                    <div class="info-label">Account Identification</div>
+                    <div class="info-value account-id-val">SEC-7744-8899</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Registry Date</div>
+                    <div class="info-value">April 19, 2026</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Infrastructure Hash</div>
+                    <div class="info-value" id="modal-id-hash" style="font-family: 'JetBrains Mono'; font-size: 0.7rem; color: var(--accent);">None</div>
+                </div>
+            </div>
+
+            <button class="btn-pro" style="width: 100%; border-radius: 20px;" onclick="toggleIdentityModal(false)">Update Security Details</button>
+            <div style="margin-top: 1.8rem;">
+                <a href="#" style="color: var(--danger); font-size: 0.85rem; text-decoration: none; font-weight: 600; opacity: 0.7;" onclick="resetIdentity()">Permanently Reset Cryptographic Identity</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- RSA CORE MATH (Minimized for readability) ---
+        function modExp(b, e, m) {
+            let res = 1n; b = b % m;
+            while (e > 0n) { if (e % 2n === 1n) res = (res * b) % m; e /= 2n; b = (b * b) % m; }
+            return res;
+        }
+        function randB(min, max) { 
+            let r = BigInt("0x" + CryptoJS.lib.WordArray.random(8).toString());
+            return min + (r % (max - min)); 
+        }
+        function isP(n, k=8) {
+            if (n < 4n) return n > 1n;
+            let d = n - 1n, r = 0n;
+            while (d % 2n === 0n) { d /= 2n; r++; }
+            for (let i=0; i<k; i++) {
+                let a = randB(2n, n-2n), x = modExp(a, d, n);
+                if (x === 1n || x === n - 1n) continue;
+                let composite = true;
+                for (let j=0n; j<r-1n; j++) { x = modExp(x, 2n, n); if (x === n - 1n) { composite = false; break; } }
+                if (composite) return false;
+            }
+            return true;
+        }
+        function genP(bits) {
+            let min = 2n ** BigInt(bits-1);
+            while(true) { let p = randB(min, min*2n); if(p%2n!==0n && isP(p)) return p; }
+        }
+        function extE(a, b) {
+            if (a === 0n) return [b, 0n, 1n];
+            let [g, x1, y1] = extE(b % a, a);
+            return [g, y1 - (b / a) * x1, x1];
+        }
+
+        // --- GLOBAL STATE ---
+        let keys = null;
+        let logs = [];
+        let history = [];
+        let balance = 0.00;
+
+        // --- UI LOGIC ---
+        window.onload = function() {
+            const savedName = localStorage.getItem('securebank_user');
+            const savedID = localStorage.getItem('securebank_id');
+            if (savedName && savedID) {
+                document.getElementById('login-portal').style.display = 'flex';
+                updateUserUI(savedName, savedID);
+            } else {
+                document.getElementById('register-portal').style.display = 'flex';
+            }
+        };
+
+        async function handleRegister() {
+            const name = document.getElementById('reg-name').value;
+            if (!name || name.length < 3) { alert("Please enter a valid name (min 3 chars)."); return; }
+            
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Checking Global Registry...";
+            btn.disabled = true;
+
+            // Simulate Network delay for uniqueness check
+            await new Promise(r => setTimeout(r, 1500));
+            
+            const uniqueID = "SEC-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+            
+            localStorage.setItem('securebank_user', name);
+            localStorage.setItem('securebank_id', uniqueID);
+            updateUserUI(name, uniqueID);
+
+            btn.innerText = "Identity Unique! Initializing...";
+            btn.style.background = "var(--success)";
+            
+            await new Promise(r => setTimeout(r, 800));
+
+            const regPortal = document.getElementById('register-portal');
+            const logPortal = document.getElementById('login-portal');
+
+            regPortal.style.opacity = "0";
+            regPortal.style.transition = "opacity 0.6s ease";
+            
+            setTimeout(() => {
+                regPortal.style.display = "none";
+                logPortal.style.display = "flex";
+                logPortal.style.opacity = "0";
+                setTimeout(() => logPortal.style.opacity = "1", 10);
+            }, 600);
+        }
+
+        function updateUserUI(name, id) {
+            document.getElementById('dashboard-greeting').innerText = `Welcome back, ${name}`;
+            document.getElementById('modal-user-name').innerText = name;
+            document.querySelectorAll('.account-id-val').forEach(el => el.innerText = id);
+        }
+
+        function toggleIdentityModal(show) {
+            const modal = document.getElementById('identity-modal');
+            modal.style.display = show ? 'flex' : 'none';
+            if(show && keys) {
+                document.getElementById('modal-id-hash').innerText = keys.n.toString().substring(0,30) + "...";
+                document.getElementById('modal-key-status').innerText = "Verified Hardware";
+                document.getElementById('modal-key-status').className = "badge badge-secure";
+            } else if (show) {
+                document.getElementById('modal-key-status').innerText = "Keys Pending";
+                document.getElementById('modal-key-status').className = "badge";
+            }
+        }
+
+        function resetIdentity() {
+            if(confirm("Are you sure? This will wipe your digital identity and RSA keys.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function showDepositInput() {
+            const amt = prompt("Enter deposit amount ($):");
+            if (amt && !isNaN(amt)) {
+                handleDeposit(parseFloat(amt));
+            }
+        }
+
+        async function handleDeposit(amount) {
+            if(!keys) { alert("Please initialize your RSA Keys first!"); return; }
+
+            const overlay = document.getElementById('global-overlay');
+            const overlayText = document.getElementById('overlay-text');
+            const overlaySub = document.getElementById('overlay-subtext');
+            const logPanel = document.getElementById('dashboard-deposit-logs');
+            const monStatus = document.getElementById('deposit-monitor-status');
+
+            overlay.style.display = 'flex';
+            overlayText.innerText = "Securing Deposit Request...";
+            overlaySub.innerText = "Generating signed deposit certificate...";
+            logPanel.innerHTML = "";
+
+            // 1. SIGNING THE DEPOSIT
+            addLog(logPanel, "INFO", `Cryptographically signing deposit of $${amount}`);
+            const payload = `DEP:${amount}|TIME:${Date.now()}`;
+            const hash = BigInt("0x" + CryptoJS.SHA256(payload).toString());
+            
+            await new Promise(r => setTimeout(r, 600));
+            addLog(logPanel, "SIGN", "Applying Private Key (d) to payload hash...");
+            const signature = modExp(hash, keys.d, keys.n);
+            addLog(logPanel, "RSA", `Signature: ${signature.toString().substring(0,25)}...`);
+
+            // 2. BANK VERIFICATION
+            await new Promise(r => setTimeout(r, 1000));
+            overlaySub.innerText = "Bank verifying cryptographic seal...";
+            addLog(logPanel, "BANK", "Verifying signature with Public Key (e)...");
+            
+            const decryptedHash = modExp(signature, keys.e, keys.n);
+            const isValid = (hash % keys.n) === decryptedHash;
+
+            await new Promise(r => setTimeout(r, 800));
+            overlay.style.display = 'none';
+
+            if(isValid) {
+                balance += amount;
+                addLog(logPanel, "OK", "VERIFIED. Funds released to account.");
+                monStatus.innerText = "✓ Deposit Verified & Added";
+                monStatus.style.color = "var(--success)";
+                
+                const now = new Date();
+                const timeStr = now.getHours() + ":" + now.getMinutes() + ":" + now.getSeconds();
+                history.push({ to: "Self (Deposit)", amt: amount, time: timeStr, valid: true, sign: signature.toString().substring(0,10) });
+                updateDashboard();
+                renderAudit();
+            } else {
+                addLog(logPanel, "FAIL", "FAILED. Integrity mismatch.");
+                monStatus.innerText = "✗ Deposit REJECTED";
+                monStatus.style.color = "var(--danger)";
+                alert("Deposit Security Failure: The digital signature could not be verified.");
+            }
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            const portal = document.getElementById('login-portal');
+            const overlay = document.getElementById('global-overlay');
+
+            if(email === "admin@securebank.com" && pass === "password123") {
+                const btn = event.target;
+                btn.innerText = "Authenticating...";
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    portal.style.opacity = "0";
+                    portal.style.transition = "opacity 0.8s ease, transform 0.8s ease";
+                    portal.style.transform = "scale(1.1)";
+                    setTimeout(() => {
+                        portal.style.display = "none";
+                        document.getElementById('main-app').style.display = 'flex';
+                    }, 800);
+                }, 1000);
+            } else {
+                alert("Invalid Credentials. Access Denied.");
+            }
+        }
+
+        function showView(viewId, el) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            if(el) el.classList.add('active');
+
+            const headers = { 'overview': 'Account Overview', 'security': 'Key Infrastructure', 'transfers': 'Send Payments', 'history': 'Audit History' };
+            document.getElementById('view-header').innerText = headers[viewId];
+            
+            if(viewId === 'history') renderAudit();
+        }
+
+        async function runInitSequence() {
+            const overlay = document.getElementById('global-overlay');
+            const overlayText = document.getElementById('overlay-text');
+            const overlaySub = document.getElementById('overlay-subtext');
+            
+            overlay.style.display = 'flex';
+            overlayText.innerText = "Initializing RSA Identity...";
+            
+            await new Promise(r => setTimeout(r, 800));
+            overlaySub.innerText = "Generating 128-bit Prime (p)...";
+            const p = genP(128);
+            
+            await new Promise(r => setTimeout(r, 600));
+            overlaySub.innerText = "Generating 128-bit Prime (q)...";
+            const q = genP(128);
+            
+            await new Promise(r => setTimeout(r, 600));
+            overlaySub.innerText = "Calculating Modulus (n) & Inverse (d)...";
+            const n = p * q;
+            const phi = (p-1n)*(q-1n);
+            const e = 65537n;
+            const d = (extE(e, phi)[1] % phi + phi) % phi;
+
+            keys = { p, q, n, e, d };
+            
+            overlay.style.display = 'none';
+
+            // Show details
+            const console = document.getElementById('post-key-details');
+            console.style.display = 'block';
+            console.innerHTML = `
+                <div class="log-entry"><span class="log-tag">[SYSTEM]</span> RSA Keypair Generated Successfully.</div>
+                <div class="log-entry"><span class="log-tag">[p]</span> ${p.toString().substring(0,30)}...</div>
+                <div class="log-entry"><span class="log-tag">[q]</span> ${q.toString().substring(0,30)}...</div>
+                <div class="log-entry"><span class="log-tag">[n]</span> ${n.toString().substring(0,30)}...</div>
+                <div class="log-entry"><span class="log-tag">[d]</span> Private Key locked in Hardware Security Module (Simulated).</div>
+            `;
+
+            updateDashboard();
+            document.getElementById('dynamic-tip').innerText = "Identity Verified. RSA keys are active and ready to sign transactions.";
+        }
+
+        function updateDashboard() {
+            document.getElementById('balance-display').innerText = `$${balance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            if(!keys) return;
+            document.getElementById('health-pct').innerText = "100%";
+            document.getElementById('health-bar').style.width = "100%";
+            document.getElementById('active-locks').innerText = history.filter(h => h.sign && h.sign !== "NONE").length;
+            
+            // Render short history
+            const tbody = document.querySelector('#short-history tbody');
+            if(history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding: 5rem; color: var(--text-dim);">No transactions yet. Generate keys to begin.</td></tr>`;
+                return;
+            }
+            
+            tbody.innerHTML = history.slice(-5).reverse().map(h => `
+                <tr>
+                    <td>${h.to.startsWith('Self') ? h.to : 'Transfer: ' + h.to}</td>
+                    <td class="log-time">${h.time}</td>
+                    <td><span class="badge ${h.valid ? 'badge-secure' : 'badge-tampered'}">${h.valid ? 'SECURE' : 'TAMPERED'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        async function executePayment(tamper) {
+            const amt = document.getElementById('target-amt').value;
+            const to = document.getElementById('target-id').value;
+
+            if(!keys) { alert("Generate Keys first!"); return; }
+            if(!amt || !to) { alert("Enter amount and recipient"); return; }
+            if(parseFloat(amt) > balance) { alert("Insufficient funds!"); return; }
+
+            const overlay = document.getElementById('global-overlay');
+            const logPanel = document.getElementById('transfer-logs');
+            const monStatus = document.getElementById('security-monitor-status');
+            
+            overlay.style.display = 'flex';
+            logPanel.innerHTML = "";
+
+            // 1. SIGNING
+            addLog(logPanel, "SIGN", `Hashing Payload: Transfer $${amt} to ${to}`);
+            const payload = `TX:${amt}|TO:${to}`;
+            const hash = BigInt("0x" + CryptoJS.SHA256(payload).toString());
+            
+            await new Promise(r => setTimeout(r, 600));
+            addLog(logPanel, "RSA", `Signing with private key d... S = M^d mod n`);
+            const signature = modExp(hash, keys.d, keys.n);
+            addLog(logPanel, "RSA", `Final Signature: ${signature.toString().substring(0,30)}...`);
+
+            // 2. TRANSMIT (SIMULATED DELAY)
+            await new Promise(r => setTimeout(r, 1200));
+            
+            let finalAmt = amt;
+            if(tamper) {
+                finalAmt = (parseFloat(amt) + 500).toString();
+                addLog(logPanel, "MITM", `<span style="color:var(--danger)">Intercepted! Modification detected: $${amt} -> $${finalAmt}</span>`);
+            }
+
+            // 3. VERIFICATION
+            overlay.style.display = 'none';
+            monStatus.innerText = "Analyzing incoming packet...";
+            monStatus.style.color = "var(--primary)";
+
+            await new Promise(r => setTimeout(r, 1000));
+            addLog(logPanel, "AUDIT", "Reversing Signature... M' = S^e mod n");
+            const decryptedHash = modExp(signature, keys.e, keys.n);
+            
+            const currentPayload = `TX:${finalAmt}|TO:${to}`;
+            const currentHash = BigInt("0x" + CryptoJS.SHA256(currentPayload).toString());
+            
+            const isValid = (currentHash % keys.n) === decryptedHash;
+
+            if(isValid) {
+                addLog(logPanel, "CHECK", `<span style="color:var(--success)">MATHEMATICAL MATCH. Integrity confirmed.</span>`);
+                monStatus.innerText = "✓ Secure Transfer Authorized";
+                monStatus.style.color = "var(--success)";
+            } else {
+                addLog(logPanel, "FAIL", `<span style="color:var(--danger)">SIGNATURE MISMATCH. Security breach detected.</span>`);
+                monStatus.innerText = "✗ SECURITY ALERT: Payload Tampered";
+                monStatus.style.color = "var(--danger)";
+                alert("SECURITY ALERT: This transaction has been tampered with! The bank has blocked the payment.");
+            }
+
+            // Add to history
+            const now = new Date();
+            const timeStr = now.getHours() + ":" + now.getMinutes() + ":" + now.getSeconds();
+            if (isValid) { balance -= parseFloat(amt); }
+            history.push({ to, amt: finalAmt, time: timeStr, valid: isValid, sign: signature.toString().substring(0,10) });
+            updateDashboard();
+            renderAudit();
+        }
+
+        function addLog(panel, tag, msg) {
+            panel.innerHTML += `<div class="log-entry"><span class="log-tag">[${tag}]</span> ${msg}</div>`;
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        function renderAudit() {
+            const body = document.getElementById('audit-body');
+            if(history.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 5rem; color: var(--text-dim);">No transactions found in the secure audit log.</td></tr>`;
+                return;
+            }
+            body.innerHTML = history.slice().reverse().map(h => `
+                <tr>
+                    <td>${h.to}</td>
+                    <td><b style="color: ${h.to === 'Self (Deposit)' ? 'var(--success)' : 'white'}">$${parseFloat(h.amt).toLocaleString(undefined, {minimumFractionDigits: 2})}</b></td>
+                    <td>${h.time}</td>
+                    <td class="log-time" style="font-size: 0.7rem;">RSA-SHA256(${h.sign}...)</td>
+                    <td><span class="badge ${h.valid ? 'badge-secure' : 'badge-tampered'}">${h.valid ? 'AUTHORIZED' : 'REJECTED'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function clearHistory() { history = []; renderAudit(); updateDashboard(); }
+
+        // --- BACKGROUND ANIMATION ---
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#8b5cf6" },
+                shape: { type: "circle" },
+                opacity: { value: 0.25, random: true },
+                size: { value: 2, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 120,
+                    color: "#8b5cf6",
+                    opacity: 0.1,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false,
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "grab" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 0.5 } },
+                    push: { particles_nb: 4 }
+                }
+            },
+            retina_detect: true
+        });
+
+    </script>
+</body>
+</html>
